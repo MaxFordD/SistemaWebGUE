@@ -1,2 +1,10 @@
 User-agent: *
-Disallow:
+Allow: /
+# Zonas privadas o sin valor para buscadores
+Disallow: /admin
+Disallow: /login
+Disallow: /perfil
+Disallow: /olvide-contrasena
+Disallow: /restablecer-contrasena
+
+Sitemap: https://guejfsctrujillo.edu.pe/sitemap.xml

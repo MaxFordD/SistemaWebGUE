@@ -4,6 +4,13 @@
 
 @section('body_class', 'waves-compact')
 
+{{-- Vista previa al compartir la noticia en Facebook / WhatsApp --}}
+@section('og_type', 'article')
+@section('meta_description', \Illuminate\Support\Str::limit(trim(preg_replace('/\s+/', ' ', strip_tags($noticia->contenido ?? ''))), 180))
+@if(!empty($noticia->primera_imagen))
+    @section('meta_image', asset('storage/' . ltrim($noticia->primera_imagen, '/')))
+@endif
+
 @push('styles')
 <link rel="stylesheet" href="{{ asset('css/noticia-show.css') }}">
 @endpush

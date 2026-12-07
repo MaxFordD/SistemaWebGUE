@@ -9,14 +9,30 @@
         <span class="text-muted">{{ $documentos->total() }} documento(s)</span>
     </div>
 
+    {{-- Búsqueda --}}
+    <form method="GET" action="{{ route('admin.mesa.index') }}" class="mb-3" role="search">
+        @if($estado !== '')<input type="hidden" name="estado" value="{{ $estado }}">@endif
+        <div class="input-group" style="max-width: 520px;">
+            <span class="input-group-text"><i class="bi bi-search"></i></span>
+            <input type="search" name="q" value="{{ $buscar }}" class="form-control"
+                   placeholder="Buscar por N.° de trámite, DNI, remitente o asunto" aria-label="Buscar documentos">
+            <button class="btn btn-outline-primary" type="submit">Buscar</button>
+            @if($buscar !== '')
+                <a href="{{ route('admin.mesa.index', array_filter(['estado' => $estado])) }}" class="btn btn-outline-secondary" title="Limpiar búsqueda">
+                    <i class="bi bi-x-lg"></i>
+                </a>
+            @endif
+        </div>
+    </form>
+
     {{-- Filtro por estado --}}
     <div class="mb-3 d-flex gap-2 flex-wrap">
-        <a href="{{ route('admin.mesa.index') }}"
+        <a href="{{ route('admin.mesa.index', array_filter(['q' => $buscar])) }}"
            class="btn btn-sm {{ $estado === '' ? 'btn-primary' : 'btn-outline-secondary' }}">
             Todos
         </a>
         @foreach($estados as $e)
-        <a href="{{ route('admin.mesa.index', ['estado' => $e]) }}"
+        <a href="{{ route('admin.mesa.index', array_filter(['estado' => $e, 'q' => $buscar])) }}"
            class="btn btn-sm {{ $estado === $e ? 'btn-primary' : 'btn-outline-secondary' }}">
             {{ $e }}
             @if($e === 'Pendiente')
@@ -35,12 +51,12 @@
                 <table class="table table-hover align-middle mb-0">
                     <thead class="table-light">
                         <tr>
-                            <th width="60">ID</th>
+                            <th width="140">N.° trámite</th>
                             <th>Remitente</th>
                             <th>Asunto</th>
                             <th width="120">Tipo</th>
                             <th width="140">Fecha</th>
-                            <th width="160">Estado</th>
+                            <th width="120">Estado</th>
                             <th width="110" class="text-center">Notificación</th>
                             <th width="100" class="text-center">Acciones</th>
                         </tr>
@@ -48,7 +64,7 @@
                     <tbody>
                     @forelse ($documentos as $d)
                         <tr>
-                            <td class="text-muted small font-monospace">{{ $d->documento_id }}</td>
+                            <td class="small font-monospace text-nowrap">{{ $d->codigo ?? '#'.$d->documento_id }}</td>
                             <td class="fw-semibold">{{ $d->remitente }}</td>
                             <td>{{ Str::limit($d->asunto, 60) }}</td>
                             <td><span class="badge bg-secondary">{{ $d->tipo_documento }}</span></td>
@@ -56,21 +72,10 @@
                                 {{ \Carbon\Carbon::parse($d->fecha_envio)->format('d/m/Y H:i') }}
                             </td>
                             <td>
-                                @php $resuelto = in_array($d->estado, ['Aceptado', 'Rechazado']); @endphp
-                                @if($resuelto && !auth()->user()->isSuperAdmin())
-                                    <span class="badge {{ $d->estado === 'Aceptado' ? 'bg-success' : 'bg-danger' }}" title="Decisión final. Solo Director/Administrador puede modificarla.">
-                                        {{ $d->estado }} <i class="bi bi-lock-fill ms-1"></i>
-                                    </span>
-                                @else
-                                    <form action="{{ route('admin.mesa.estado', $d->documento_id) }}" method="POST" class="js-auto-submit-form">
-                                        @csrf
-                                        <select name="estado" class="form-select form-select-sm js-auto-submit">
-                                            @foreach($estados as $e)
-                                                <option value="{{ $e }}" {{ $d->estado === $e ? 'selected' : '' }}>{{ $e }}</option>
-                                            @endforeach
-                                        </select>
-                                    </form>
-                                @endif
+                                <span class="badge {{ \App\Models\MesaParte::colorEstado($d->estado) }}">
+                                    {{ $d->estado }}
+                                    @if(in_array($d->estado, \App\Models\MesaParte::ESTADOS_FINALES))<i class="bi bi-lock-fill ms-1" title="Decisión final"></i>@endif
+                                </span>
                             </td>
                             <td class="text-center">
                                 @php $notif = $d->notificacion_estado ?? 'Pendiente'; @endphp
@@ -91,7 +96,7 @@
                             <td class="text-center">
                                 <div class="d-flex gap-1 justify-content-center">
                                     <a href="{{ route('admin.mesa.show', $d->documento_id) }}"
-                                       class="btn btn-sm btn-outline-info" title="Ver detalles">
+                                       class="btn btn-sm btn-outline-info" title="Ver y responder">
                                         <i class="bi bi-eye-fill"></i>
                                     </a>
                                     <form action="{{ route('admin.mesa.destroy', $d->documento_id) }}"
@@ -110,7 +115,7 @@
                         <tr>
                             <td colspan="8" class="text-center text-muted py-4">
                                 <i class="bi bi-inbox display-6 d-block mb-2"></i>
-                                No hay documentos{{ $estado ? ' con estado "'.$estado.'"' : '' }}.
+                                No hay documentos{{ $estado ? ' con estado "'.$estado.'"' : '' }}{{ $buscar !== '' ? ' que coincidan con "'.$buscar.'"' : '' }}.
                             </td>
                         </tr>
                     @endforelse

@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
+use App\Http\Controllers\Auth\RecuperarContrasenaController;
 use App\Http\Controllers\ComiteDirectivoController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\NoticiaController;
@@ -29,8 +30,15 @@ Route::get('/login', [AuthenticatedSessionController::class, 'create'])->name('l
 Route::post('/login', [AuthenticatedSessionController::class, 'store'])->name('login.store')->middleware('throttle:5,1');
 Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
 
+// === Recuperar contraseña (enlace por correo, de un solo uso) ===
+Route::get('/olvide-contrasena', [RecuperarContrasenaController::class, 'solicitar'])->name('password.solicitar');
+Route::post('/olvide-contrasena', [RecuperarContrasenaController::class, 'enviarEnlace'])->name('password.enviar')->middleware('throttle:3,1');
+Route::get('/restablecer-contrasena/{token}', [RecuperarContrasenaController::class, 'formulario'])->name('password.restablecer');
+Route::post('/restablecer-contrasena/{token}', [RecuperarContrasenaController::class, 'restablecer'])->name('password.actualizar')->middleware('throttle:5,1');
+
 // === Rutas Públicas ===
 Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::get('/sitemap.xml', [\App\Http\Controllers\SitemapController::class, 'index'])->name('sitemap');
 Route::get('/nosotros', [NosotrosController::class, 'index'])->name('nosotros');
 Route::get('/comite-directivo', [ComiteDirectivoController::class, 'index'])->name('comite-directivo');
 Route::get('/historia-legado', [HistoriaLegadoController::class, 'index'])->name('historia-legado');
@@ -38,6 +46,9 @@ Route::get('/historia-legado', [HistoriaLegadoController::class, 'index'])->name
 // === Mesa de Partes (Público) ===
 Route::get('/mesa-partes/create', [MesaPartesController::class, 'create'])->name('mesa.create');
 Route::post('/mesa-partes', [MesaPartesController::class, 'store'])->name('mesa.store')->middleware('throttle:3,1');
+// Consulta del estado de un trámite (código + DNI). Throttle para que no se puedan probar códigos en masa.
+Route::get('/mesa-partes/consulta', [MesaPartesController::class, 'consulta'])->name('mesa.consulta');
+Route::post('/mesa-partes/consulta', [MesaPartesController::class, 'consultar'])->name('mesa.consultar')->middleware('throttle:10,1');
 
 // === Noticias (Público) ===
 Route::get('/noticias', [NoticiaController::class, 'index'])->name('noticias.index');
@@ -207,6 +218,7 @@ Route::middleware(['auth', 'permission:mesa.admin'])->prefix('admin')->name('adm
 	Route::get('/mesa-partes', [MesaPartesController::class, 'index'])->name('mesa.index');
 	Route::get('/mesa-partes/{id}', [MesaPartesController::class, 'show'])->name('mesa.show');
 	Route::post('/mesa-partes/{id}/estado', [MesaPartesController::class, 'updateEstado'])->name('mesa.estado');
+	Route::post('/mesa-partes/{id}/reabrir', [MesaPartesController::class, 'reabrir'])->name('mesa.reabrir'); // solo Director/Admin (se valida en el controlador)
 	Route::delete('/mesa-partes/{id}', [MesaPartesController::class, 'destroy'])->name('mesa.destroy');
 });
 

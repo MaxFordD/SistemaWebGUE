@@ -5,7 +5,38 @@
 
 @section('content')
 <div class="container py-4">
-    <h1 class="h3 fw-bold mb-3">Mesa de Partes</h1>
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <h1 class="h3 fw-bold mb-0">Mesa de Partes</h1>
+        <a href="{{ route('mesa.consulta') }}" class="btn btn-outline-primary btn-sm">
+            <i class="bi bi-search me-1"></i>Consultar mi trámite
+        </a>
+    </div>
+
+    {{-- Número de trámite recién generado --}}
+    @if (session('mesa_codigo'))
+        <div class="card border-success shadow-sm rounded-4 mb-3">
+            <div class="card-body text-center p-4">
+                <i class="bi bi-check-circle-fill text-success display-6 d-block mb-2"></i>
+                <div class="text-muted small">Tu número de trámite es</div>
+                <div class="fs-2 fw-bold font-monospace my-1 user-select-all" id="codigoTramite">{{ session('mesa_codigo') }}</div>
+                <p class="mb-3 small">
+                    <strong>Guárdalo</strong> (anótalo o toma una captura): con este número y tu DNI puedes consultar el estado de tu trámite.
+                    @if (session('mesa_con_correo'))
+                        También te lo enviamos a tu correo, y te avisaremos por ahí cuando haya una respuesta.
+                    @endif
+                </p>
+                <div class="d-flex flex-wrap justify-content-center gap-2">
+                    <button type="button" class="btn btn-outline-secondary btn-sm"
+                            onclick="navigator.clipboard && navigator.clipboard.writeText(document.getElementById('codigoTramite').textContent.trim()).then(() => { this.innerHTML = '<i class='bi bi-check2 me-1'></i>Copiado'; })">
+                        <i class="bi bi-clipboard me-1"></i>Copiar número
+                    </button>
+                    <a href="{{ route('mesa.consulta') }}" class="btn btn-success btn-sm">
+                        <i class="bi bi-search me-1"></i>Consultar estado
+                    </a>
+                </div>
+            </div>
+        </div>
+    @endif
 
     {{-- FUT (Formato Único de Trámite) – enlace a plantilla --}}
     <div class="alert alert-info d-flex align-items-center justify-content-between rounded-4 shadow-sm mb-3">
@@ -72,7 +103,7 @@
                         <div class="invalid-feedback">
                             Por favor, ingrese un correo electrónico válido.
                         </div>
-                        <div class="form-text">Recibirás confirmación si ingresas tu correo.</div>
+                        <div class="form-text">Si lo ingresas, te enviaremos tu número de trámite y te avisaremos cuando haya respuesta.</div>
                     </div>
 
                     <div class="col-12 col-md-6">
@@ -118,7 +149,8 @@
                         <input type="file" id="archivos" name="archivos[]" class="form-control" multiple accept=".pdf,.docx,.jpg,.jpeg,.png">
                         <div class="form-text">
                             <i class="bi bi-info-circle me-1"></i>
-                            Formatos permitidos: PDF, DOCX, JPG, PNG. Máximo 5MB por archivo.
+                            Hasta 5 archivos (PDF, DOCX, JPG o PNG), máximo 5 MB cada uno.
+                            Puedes seleccionarlos juntos o agregarlos de uno en uno.
                         </div>
                         <div id="archivos-preview" class="mt-3"></div>
                     </div>

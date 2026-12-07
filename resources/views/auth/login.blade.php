@@ -67,6 +67,9 @@
                         Ingresar
                     </button>
                 </form>
+                <div class="text-center mt-3 small">
+                    <a href="{{ route('password.solicitar') }}">¿Olvidaste tu contraseña?</a>
+                </div>
             </div>
         </div>
     </div>

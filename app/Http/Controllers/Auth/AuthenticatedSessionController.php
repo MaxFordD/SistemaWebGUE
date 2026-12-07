@@ -20,7 +20,9 @@ class AuthenticatedSessionController extends Controller
             'password' => ['required', 'string'],
         ]);
 
-        if (Auth::attempt(['nombre_usuario' => $request->nombre_usuario, 'password' => $request->password], $request->remember)) {
+        // estado = 'A': "Eliminar usuario" solo lo marca como inactivo ('I'); sin esta
+        // condición un usuario eliminado podía seguir iniciando sesión.
+        if (Auth::attempt(['nombre_usuario' => $request->nombre_usuario, 'password' => $request->password, 'estado' => 'A'], $request->remember)) {
             $request->session()->regenerate();
 
             /** @var \App\Models\Usuario $user */

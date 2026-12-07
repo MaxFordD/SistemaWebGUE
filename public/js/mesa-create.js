@@ -9,78 +9,107 @@
   if (!input || !preview) return;
 
   function hayArchivoMuyGrande() {
-    if (!input.files) return false;
-    return Array.prototype.slice.call(input.files).some(function (file) {
+    return seleccion.some(function (file) {
       return file.size > maxFileSize;
     });
   }
 
-  // Preview mejorado de archivos con validación
-  input.addEventListener('change', function () {
+  // Archivos seleccionados. El navegador REEMPLAZA la selección cada vez que se abre el
+  // selector; aquí se van acumulando para que el ciudadano pueda agregar uno por uno.
+  var MAX_ARCHIVOS = 5;
+  var seleccion = [];
+
+  function escaparHtml(texto) {
+    var div = document.createElement('div');
+    div.textContent = texto;
+    return div.innerHTML;
+  }
+
+  function mismoArchivo(a, b) {
+    return a.name === b.name && a.size === b.size && a.lastModified === b.lastModified;
+  }
+
+  // Vuelca la lista acumulada al input real (es lo que se envía con el formulario)
+  function sincronizar() {
+    var dt = new DataTransfer();
+    seleccion.forEach(function (f) { dt.items.add(f); });
+    input.files = dt.files; // asignar files no dispara 'change'
+    renderizar();
+  }
+
+  function renderizar() {
     preview.innerHTML = '';
-    if (!this.files || this.files.length === 0) return;
+    if (seleccion.length === 0) return;
+
+    var contador = document.createElement('div');
+    contador.className = 'small text-muted mb-2';
+    contador.textContent = seleccion.length + ' de ' + MAX_ARCHIVOS + ' archivos' +
+      (seleccion.length < MAX_ARCHIVOS ? ' — puedes seleccionar más para agregarlos.' : ' (máximo alcanzado).');
+    preview.appendChild(contador);
 
     var container = document.createElement('div');
     container.className = 'row g-2';
 
-    Array.prototype.slice.call(this.files).forEach(function (file, index) {
-      // Validar tamaño (5MB)
+    seleccion.forEach(function (file, index) {
       var isValid = file.size <= maxFileSize;
       var sizeMB = (file.size / 1024 / 1024).toFixed(2);
       var sizeText = sizeMB < 1 ? (file.size / 1024).toFixed(1) + ' KB' : sizeMB + ' MB';
 
-      // Determinar icono según tipo
       var icon = 'file-earmark';
       if (file.type.includes('pdf')) icon = 'file-pdf';
       else if (file.type.includes('word')) icon = 'file-word';
       else if (file.type.includes('image')) icon = 'file-image';
 
+      var nombre = escaparHtml(file.name);
       var col = document.createElement('div');
       col.className = 'col-12 col-sm-6 col-md-4';
-
-      var card = document.createElement('div');
-      card.className = 'card file-preview-card ' + (isValid ? '' : 'border-danger');
-      card.innerHTML = `
-        <div class="card-body p-2">
-          <div class="d-flex align-items-start">
-            <i class="bi bi-${icon} fs-3 text-primary me-2"></i>
-            <div class="flex-grow-1 min-w-0">
-              <div class="small fw-semibold text-truncate" title="${file.name}">${file.name}</div>
-              <div class="text-muted" style="font-size: 0.75rem">${sizeText}</div>
-              ${!isValid ? '<div class="text-danger small">Archivo muy grande</div>' : ''}
+      col.innerHTML = `
+        <div class="card file-preview-card ${isValid ? '' : 'border-danger'}">
+          <div class="card-body p-2">
+            <div class="d-flex align-items-start">
+              <i class="bi bi-${icon} fs-3 text-primary me-2"></i>
+              <div class="flex-grow-1 min-w-0">
+                <div class="small fw-semibold text-truncate" title="${nombre}">${nombre}</div>
+                <div class="text-muted" style="font-size: 0.75rem">${sizeText}</div>
+                ${!isValid ? '<div class="text-danger small">Archivo muy grande (máx. 5 MB)</div>' : ''}
+              </div>
+              <button type="button" class="btn btn-sm btn-link text-danger p-0 ms-2" data-index="${index}"
+                      title="Quitar archivo" aria-label="Quitar ${nombre}">
+                <i class="bi bi-x-circle"></i>
+              </button>
             </div>
-            <button type="button" class="btn btn-sm btn-link text-danger p-0 ms-2" data-index="${index}">
-              <i class="bi bi-x-circle"></i>
-            </button>
           </div>
         </div>
       `;
-
-      col.appendChild(card);
       container.appendChild(col);
     });
 
     preview.appendChild(container);
 
-    // Eliminar archivos individualmente
-    preview.querySelectorAll('[data-index]').forEach(function(btn) {
-      btn.addEventListener('click', function() {
-        var dt = new DataTransfer();
-        var files = Array.from(input.files);
-        var indexToRemove = parseInt(this.getAttribute('data-index'));
-
-        files.forEach(function(file, i) {
-          if (i !== indexToRemove) {
-            dt.items.add(file);
-          }
-        });
-
-        input.files = dt.files;
-        // Trigger change event
-        var event = new Event('change', { bubbles: true });
-        input.dispatchEvent(event);
+    preview.querySelectorAll('[data-index]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        seleccion.splice(parseInt(this.getAttribute('data-index'), 10), 1);
+        sincronizar();
       });
     });
+  }
+
+  input.addEventListener('change', function () {
+    var nuevos = Array.prototype.slice.call(this.files || []);
+    var descartados = 0;
+
+    nuevos.forEach(function (f) {
+      if (seleccion.some(function (s) { return mismoArchivo(s, f); })) return; // ya estaba
+      if (seleccion.length >= MAX_ARCHIVOS) { descartados++; return; }
+      seleccion.push(f);
+    });
+
+    sincronizar();
+
+    if (descartados > 0) {
+      showValidationMessage('Solo puedes adjuntar hasta ' + MAX_ARCHIVOS + ' archivos. ' +
+        descartados + ' archivo(s) no se agregaron.', 'warning');
+    }
   });
 
   // Validación del formulario con feedback visual mejorado

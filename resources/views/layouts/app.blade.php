@@ -16,7 +16,27 @@
 
   <!-- Theming + SEO mínimo -->
   <meta name="theme-color" content="#7a1a0c">
-  <meta name="description" content="Colegio José Faustino Sánchez Carrión - Trujillo. Noticias, talleres, galería e información institucional.">
+  @php
+    $metaDescripcion = trim($__env->yieldContent('meta_description')) ?: 'Colegio José Faustino Sánchez Carrión - Trujillo. Noticias, talleres, galería e información institucional.';
+    // yieldContent ya viene escapado por Blade; los valores por defecto se escapan aquí
+    $metaImagen      = trim($__env->yieldContent('meta_image')) ?: e(asset('images/colegio001.jpg'));
+    $metaTitulo      = trim($__env->yieldContent('title', 'Inicio')) . ' | I.E. José Faustino Sánchez Carrión - Trujillo';
+  @endphp
+  <meta name="description" content="{!! $metaDescripcion !!}">
+  <link rel="canonical" href="{{ url()->current() }}">
+  @if(request()->is('admin*') || request()->routeIs('login', 'password.*', 'perfil.*'))
+  <meta name="robots" content="noindex, nofollow">
+  @endif
+
+  <!-- Vista previa al compartir en Facebook / WhatsApp (Open Graph) -->
+  <meta property="og:site_name" content="I.E. José Faustino Sánchez Carrión">
+  <meta property="og:locale" content="es_PE">
+  <meta property="og:type" content="{{ trim($__env->yieldContent('og_type')) ?: 'website' }}">
+  <meta property="og:title" content="{!! $metaTitulo !!}">
+  <meta property="og:description" content="{!! $metaDescripcion !!}">
+  <meta property="og:url" content="{{ url()->current() }}">
+  <meta property="og:image" content="{!! $metaImagen !!}">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="msapplication-TileColor" content="#7a1a0c">
   <meta name="msapplication-config" content="{{ asset('browserconfig.xml') }}">
 
@@ -229,14 +249,14 @@
                         </a>
                         @if($puedeBitacora)
                         <a class="dropdown-item" href="{{ route('admin.bitacora.index') }}">
-                          <i class="bi bi-journal-text me-2"></i>Bitácora
+                          <i class="bi bi-clock-history me-2"></i>Bitácora
                         </a>
                         @endif
                         @if($puedeVerPersonas || $puedeVerUsuarios || $puedeAsignarRoles || $puedeGestionarRoles || $puedePermisos)
                         <span class="dropdown-header mt-2">Usuarios</span>
                         @if($puedeVerPersonas)
                         <a class="dropdown-item" href="{{ route('admin.personas.index') }}">
-                          <i class="bi bi-person-badge me-2"></i>Personas
+                          <i class="bi bi-person-vcard me-2"></i>Personas
                         </a>
                         @endif
                         @if($puedeVerUsuarios)
@@ -256,7 +276,7 @@
                         @endif
                         @if($puedePermisos)
                         <a class="dropdown-item" href="{{ route('admin.roles-permisos.index') }}">
-                          <i class="bi bi-lock me-2"></i>Permisos por Rol
+                          <i class="bi bi-ui-checks-grid me-2"></i>Permisos por Rol
                         </a>
                         @endif
                         @endif
@@ -274,7 +294,7 @@
                         @endif
                         @if($puedeComite)
                         <a class="dropdown-item" href="{{ route('admin.comite-directivo.index') }}">
-                          <i class="bi bi-people-fill me-2"></i>Comité Directivo
+                          <i class="bi bi-award me-2"></i>Comité Directivo
                         </a>
                         @endif
                         @if($puedeHistoria)
@@ -311,7 +331,7 @@
                         <span class="dropdown-header">Asistencia</span>
                         @if($puedeGrados)
                         <a class="dropdown-item" href="{{ route('admin.grados.index') }}">
-                          <i class="bi bi-journal-text me-2"></i>Grados
+                          <i class="bi bi-layers me-2"></i>Grados
                         </a>
                         @endif
                         @if($puedeSecciones)
@@ -321,12 +341,12 @@
                         @endif
                         @if($puedeAlumnos)
                         <a class="dropdown-item" href="{{ route('admin.alumnos.index') }}">
-                          <i class="bi bi-people me-2"></i>Alumnos
+                          <i class="bi bi-mortarboard me-2"></i>Alumnos
                         </a>
                         @endif
                         @if($puedeRegistrar)
                         <a class="dropdown-item" href="{{ route('admin.asistencia.index') }}">
-                          <i class="bi bi-calendar-check me-2"></i>Registrar
+                          <i class="bi bi-qr-code-scan me-2"></i>Registrar
                         </a>
                         @endif
                         @if($puedeReportes)
@@ -336,7 +356,7 @@
                         @endif
                         @if($puedeConfigAsistencia)
                         <a class="dropdown-item" href="{{ route('admin.asistencia.configuracion.index') }}">
-                          <i class="bi bi-gear me-2"></i>Configuración
+                          <i class="bi bi-sliders me-2"></i>Configuración
                         </a>
                         <a class="dropdown-item" href="{{ route('admin.asistencia.dias-no-habiles.index') }}">
                           <i class="bi bi-calendar-x me-2"></i>Días no hábiles
@@ -466,6 +486,7 @@
             <li class="mb-1"><a href="{{ route('comite-directivo') }}" class="footer-link"><i class="bi bi-chevron-right me-1"></i>Comité Directivo</a></li>
             <li class="mb-1"><a href="{{ route('historia-legado') }}" class="footer-link"><i class="bi bi-chevron-right me-1"></i>Historia y Legado</a></li>
             <li class="mb-1"><a href="{{ route('mesa.create') }}" class="footer-link"><i class="bi bi-chevron-right me-1"></i>Mesa de Partes</a></li>
+            <li class="mb-1"><a href="{{ route('mesa.consulta') }}" class="footer-link"><i class="bi bi-chevron-right me-1"></i>Consulta tu trámite</a></li>
           </ul>
         </div>
 

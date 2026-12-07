@@ -31,6 +31,12 @@ class Controller extends BaseController
             }
 
             DB::statement('SET @res = 0, @msg = ""');
+            // Bitacora.accion es VARCHAR(200): si se pasa, MySQL rechaza el insert y la acción
+            // se perdería en silencio. Se recorta para que siempre quede el registro.
+            if (mb_strlen($accion) > 200) {
+                $accion = mb_substr($accion, 0, 197) . '...';
+            }
+
             DB::statement('CALL sp_Bitacora_Insertar(?, ?, ?, @res, @msg)', [$usuarioId, $modulo, $accion]);
         } catch (\Exception $e) {
             Log::warning('Error al registrar en bitácora: ' . $e->getMessage());

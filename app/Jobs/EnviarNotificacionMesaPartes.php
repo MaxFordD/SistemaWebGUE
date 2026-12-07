@@ -93,10 +93,14 @@ class EnviarNotificacionMesaPartes implements ShouldQueue
         Mail::html("
             <p>Estimado/a <b>{$this->e($this->mesa->remitente)}</b>,</p>
             <p>Su documento con asunto <b>'{$this->e($this->mesa->asunto)}'</b> fue recibido correctamente en la Mesa de Partes.</p>
+            <p style=\"font-size:16px\">Su <b>número de trámite</b> es: <b>{$this->e($this->mesa->codigo)}</b></p>
+            <p>Guárdelo: con este número y su DNI puede consultar el estado de su trámite en
+               <a href=\"" . route('mesa.consulta') . "\">" . route('mesa.consulta') . "</a>.
+               También le avisaremos por este medio cuando haya una respuesta.</p>
             <p>Gracias por su envío.<br><br>IE JFSC</p>
         ", function ($msg) {
             $msg->to($this->correoRemitente)
-                ->subject('Confirmación de recepción - Mesa de Partes IE JFSC');
+                ->subject('Confirmación de recepción ' . $this->mesa->codigo . ' - Mesa de Partes IE JFSC');
 
             // Adjuntar archivos
             foreach ($this->storedPaths as $i => $path) {
@@ -115,15 +119,16 @@ class EnviarNotificacionMesaPartes implements ShouldQueue
         Mail::html("
             <p><b>Nuevo documento recibido en Mesa de Partes:</b></p>
             <p>
+                <b>N.° de trámite:</b> {$this->e($this->mesa->codigo)}<br>
                 <b>Remitente:</b> {$this->e($this->mesa->remitente)}<br>
                 <b>Asunto:</b> {$this->e($this->mesa->asunto)}<br>
                 <b>Detalle:</b> {$this->e($this->mesa->detalle)}<br>
                 <b>Tipo de documento:</b> {$this->e($this->tipoDocumento)}<br>
-                <b>Fecha:</b> " . now()->format('d/m/Y H:i:s') . "
+                <b>Fecha:</b> " . now('America/Lima')->format('d/m/Y H:i:s') . "
             </p>
         ", function ($msg) {
             $msg->to(env('ADMIN_EMAIL', 'oscarrojas24200@gmail.com'))
-                ->subject('📬 Nuevo documento recibido - Mesa de Partes');
+                ->subject('📬 Nuevo documento recibido ' . $this->mesa->codigo . ' - Mesa de Partes');
 
             // Adjuntar archivos
             foreach ($this->storedPaths as $i => $path) {
