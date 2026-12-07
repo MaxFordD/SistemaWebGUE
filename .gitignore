@@ -8,6 +8,7 @@
 .env.backup
 .env.production
 SEGURIDAD-CREDENCIALES.md
+CREDENCIALES-LOCAL.md
 .phpunit.result.cache
 Homestead.json
 Homestead.yaml
