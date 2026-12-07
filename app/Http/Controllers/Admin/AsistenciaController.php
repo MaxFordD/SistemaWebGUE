@@ -12,6 +12,12 @@ use Maatwebsite\Excel\Facades\Excel;
 
 class AsistenciaController extends Controller
 {
+    /**
+     * Hora oficial del colegio. La app corre en UTC, pero los horarios de asistencia
+     * (apertura, cierre, límite de tardanza) y el "hoy" se configuran en hora de Lima.
+     */
+    private const TZ = 'America/Lima';
+
     private function obtenerConfiguracion()
     {
         $config = collect(DB::select('CALL sp_AsistenciaConfiguracion_Obtener()'))->first();
@@ -31,7 +37,7 @@ class AsistenciaController extends Controller
      */
     private function motivoDiaNoHabil(string $fecha): ?string
     {
-        if (\Carbon\Carbon::parse($fecha)->isWeekend()) {
+        if (\Carbon\Carbon::parse($fecha, self::TZ)->isWeekend()) {
             return 'fin de semana';
         }
 
@@ -42,9 +48,9 @@ class AsistenciaController extends Controller
 
     public function index(Request $request)
     {
-        $año       = $request->get('año', date('Y'));
+        $año       = $request->get('año', now(self::TZ)->format('Y'));
         $seccionId = $request->get('seccion_id');
-        $fecha     = $request->get('fecha', date('Y-m-d'));
+        $fecha     = $request->get('fecha', now(self::TZ)->format('Y-m-d'));
 
         try {
             $config    = $this->obtenerConfiguracion();
@@ -105,8 +111,8 @@ class AsistenciaController extends Controller
 
         // Límite de días para editar registros ya pasados
         $config       = $this->obtenerConfiguracion();
-        $diasAtras    = now()->startOfDay()->diffInDays(\Carbon\Carbon::parse($fecha)->startOfDay());
-        $fechaPasada  = \Carbon\Carbon::parse($fecha)->lt(now()->startOfDay());
+        $diasAtras    = now(self::TZ)->startOfDay()->diffInDays(\Carbon\Carbon::parse($fecha, self::TZ)->startOfDay());
+        $fechaPasada  = \Carbon\Carbon::parse($fecha, self::TZ)->lt(now(self::TZ)->startOfDay());
         if ($fechaPasada && $diasAtras > $config->dias_limite_edicion && !$usuario->hasPermission('asistencia.editar_vencido')) {
             return redirect()->back()->withInput()->with(
                 'error',
@@ -141,7 +147,7 @@ class AsistenciaController extends Controller
                     $fecha,
                     $estado,
                     $observacion ?: null,
-                    now()->format('H:i:s'),
+                    now(self::TZ)->format('H:i:s'),
                     $motivo ?: null,
                 ]);
 
@@ -172,14 +178,14 @@ class AsistenciaController extends Controller
         return redirect()->route('admin.asistencia.index', [
             'seccion_id' => $request->seccion_id,
             'fecha'      => $fecha,
-            'año'        => $request->año ?? date('Y'),
+            'año'        => $request->año ?? now(self::TZ)->format('Y'),
         ])->with('success', $msg);
     }
 
     public function historialSeccion(Request $request)
     {
-        $año       = $request->get('año', date('Y'));
-        $mes       = $request->get('mes', date('n'));
+        $año       = $request->get('año', now(self::TZ)->format('Y'));
+        $mes       = $request->get('mes', now(self::TZ)->format('n'));
         $seccionId = $request->get('seccion_id');
 
         try {
@@ -217,8 +223,8 @@ class AsistenciaController extends Controller
     public function reportePdf(Request $request)
     {
         $seccionId = $request->get('seccion_id');
-        $mes       = $request->get('mes', date('n'));
-        $año       = $request->get('año', date('Y'));
+        $mes       = $request->get('mes', now(self::TZ)->format('n'));
+        $año       = $request->get('año', now(self::TZ)->format('Y'));
 
         if (!$seccionId) {
             return redirect()->route('admin.asistencia.historial-seccion')
@@ -252,8 +258,8 @@ class AsistenciaController extends Controller
     public function reporteExcel(Request $request)
     {
         $seccionId = $request->get('seccion_id');
-        $mes       = $request->get('mes', date('n'));
-        $año       = $request->get('año', date('Y'));
+        $mes       = $request->get('mes', now(self::TZ)->format('n'));
+        $año       = $request->get('año', now(self::TZ)->format('Y'));
 
         if (!$seccionId) {
             return redirect()->route('admin.asistencia.historial-seccion')
@@ -291,8 +297,8 @@ class AsistenciaController extends Controller
 
     public function reporteAlumnoPdf(Request $request, $alumnoId)
     {
-        $mes = $request->get('mes', date('n'));
-        $año = $request->get('año', date('Y'));
+        $mes = $request->get('mes', now(self::TZ)->format('n'));
+        $año = $request->get('año', now(self::TZ)->format('Y'));
 
         $meses = [
             1=>'Enero',2=>'Febrero',3=>'Marzo',4=>'Abril',
@@ -330,8 +336,8 @@ class AsistenciaController extends Controller
 
     public function reporteAlumnoExcel(Request $request, $alumnoId)
     {
-        $mes = $request->get('mes', date('n'));
-        $año = $request->get('año', date('Y'));
+        $mes = $request->get('mes', now(self::TZ)->format('n'));
+        $año = $request->get('año', now(self::TZ)->format('Y'));
 
         $meses = [
             1=>'Enero',2=>'Febrero',3=>'Marzo',4=>'Abril',
@@ -376,7 +382,7 @@ class AsistenciaController extends Controller
 
         try {
             $config     = $this->obtenerConfiguracion();
-            $ahora      = now();
+            $ahora      = now(self::TZ);
             $horaActual = $ahora->format('H:i:s');
 
             if ($horaActual < $config->hora_apertura || $horaActual > $config->hora_cierre) {
@@ -438,8 +444,8 @@ class AsistenciaController extends Controller
 
     public function historialAlumno(Request $request, $alumnoId)
     {
-        $mes = $request->get('mes', date('n'));
-        $año = $request->get('año', date('Y'));
+        $mes = $request->get('mes', now(self::TZ)->format('n'));
+        $año = $request->get('año', now(self::TZ)->format('Y'));
 
         try {
             $alumnoData = DB::select('CALL sp_Alumno_ObtenerPorId(?)', [(int) $alumnoId]);
