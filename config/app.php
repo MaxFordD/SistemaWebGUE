@@ -71,6 +71,9 @@ return [
 
     'timezone' => 'UTC',
 
+    // Destino de las alertas del vigilante de seguridad (php artisan seguridad:verificar)
+    'seguridad_email' => env('SEGURIDAD_EMAIL', env('ADMIN_EMAIL')),
+
     /*
     |--------------------------------------------------------------------------
     | Application Locale Configuration

@@ -9,3 +9,6 @@
 /.github export-ignore
 CHANGELOG.md export-ignore
 .styleci.yml export-ignore
+
+# Scripts del servidor: siempre con fin de linea Unix (bash falla con CRLF)
+*.sh text eol=lf

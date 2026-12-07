@@ -4,6 +4,14 @@ DirectoryIndex index.php index.html
     Options -MultiViews -Indexes
     RewriteEngine On
 
+    # Seguridad: el único PHP que se puede ejecutar desde la web es index.php.
+    # Cualquier otro (por ejemplo una "webshell" subida por un atacante) responde 403.
+    RewriteCond %{REQUEST_URI} !^/index\.php$
+    RewriteRule \.(php[0-9]?|phtml|phar)$ - [F,L,NC]
+
+    # Archivos y carpetas ocultos (.env, .git, .htaccess...), salvo .well-known (certificados SSL)
+    RewriteRule (^|/)\.(?!well-known/) - [F,L]
+
     # Forzar HTTPS
     RewriteCond %{HTTPS} off
     RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
