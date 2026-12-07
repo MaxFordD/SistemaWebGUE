@@ -148,7 +148,7 @@
                     $contenidoHtml = html_entity_decode($noticia->contenido ?? '', ENT_QUOTES | ENT_HTML5, 'UTF-8');
                     $contenidoHtml = html_entity_decode($contenidoHtml, ENT_QUOTES | ENT_HTML5, 'UTF-8');
                 @endphp
-                {!! $contenidoHtml !!}
+                {!! \App\Support\HtmlSeguro::limpiar($contenidoHtml) !!}
             </div>
         </section>
 

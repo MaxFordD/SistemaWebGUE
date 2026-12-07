@@ -24,8 +24,8 @@
           <span class="nosotros-eyebrow-rule"></span>Nuestra Esencia
         </span>
         <h1 class="nosotros-historia-title mb-4">{{ $rows['historia_titulo'] ?? 'Nuestra Historia' }}</h1>
-        <p class="lead text-muted">{!! $rows['historia_p1'] ?? '' !!}</p>
-        <p class="text-muted mb-0">{!! $rows['historia_p2'] ?? '' !!}</p>
+        <p class="lead text-muted">{!! \App\Support\HtmlSeguro::limpiar($rows['historia_p1'] ?? '') !!}</p>
+        <p class="text-muted mb-0">{!! \App\Support\HtmlSeguro::limpiar($rows['historia_p2'] ?? '') !!}</p>
       </div>
       <div class="col-lg-7" data-aos="fade-left">
         <div id="historiaCarousel" class="carousel slide nosotros-hero-carousel shadow-lg" data-bs-ride="carousel">
