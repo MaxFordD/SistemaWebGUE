@@ -278,7 +278,7 @@
                                     {{ $n->titulo }}
                                 </a>
                                 <small class="text-muted text-nowrap">
-                                    {{ $f ? $f->setTimezone('America/Lima')->format('d/m/Y H:i') : Str::substr((string)$n->fecha_publicacion, 0, 16) }}
+                                    {{ $f ? $f->format('d/m/Y H:i') : Str::substr((string)$n->fecha_publicacion, 0, 16) }}
                                 </small>
                             </div>
                             <div class="small text-muted">
@@ -335,7 +335,7 @@
                                         @endphp
                                         <tr>
                                             <td class="text-nowrap">
-                                                {{ $f ? $f->setTimezone('America/Lima')->format('d/m/Y H:i') : Str::substr((string)$d->fecha_envio, 0, 16) }}
+                                                {{ $f ? $f->format('d/m/Y H:i') : Str::substr((string)$d->fecha_envio, 0, 16) }}
                                             </td>
                                             <td>{{ $d->remitente }}</td>
                                             <td>{{ $d->asunto }}</td>

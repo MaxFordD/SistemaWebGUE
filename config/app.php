@@ -69,7 +69,9 @@ return [
     |
     */
 
-    'timezone' => 'UTC',
+    // Hora oficial del colegio. MySQL (NOW(), DEFAULT CURRENT_TIMESTAMP) ya trabaja en hora de Lima
+    // en el servidor; con UTC aquí, PHP y la BD quedaban desfasados 5 horas.
+    'timezone' => 'America/Lima',
 
     // Destino de las alertas del vigilante de seguridad (php artisan seguridad:verificar)
     'seguridad_email' => env('SEGURIDAD_EMAIL', env('ADMIN_EMAIL')),
