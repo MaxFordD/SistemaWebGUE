@@ -27,7 +27,7 @@ class VerificarSeguridad extends Command
     private const RUTAS_VIGILADAS = ['app', 'bootstrap/app.php', 'config', 'routes', 'resources', 'database', 'public', 'artisan', 'composer.json', 'composer.lock'];
 
     /** Lo único que puede haber como archivo real (no enlace) en la raíz web. */
-    private const PERMITIDOS_WEBROOT = ['index.php', '.htaccess'];
+    private const PERMITIDOS_WEBROOT = ['index.php', '.htaccess', '.user.ini'];
 
     public function handle(): int
     {

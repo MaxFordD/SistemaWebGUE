@@ -32,6 +32,8 @@ fi
 
 echo "== 4. Configuración web"
 cp public/.htaccess "$WEBROOT/.htaccess"
+# Guardia PHP: solo index.php puede ejecutarse (OpenLiteSpeed no relee .htaccess sin reiniciar)
+echo "auto_prepend_file = $APP_DIR/scripts/guardia-php.php" > "$WEBROOT/.user.ini"
 
 echo "== 5. Limpiando cachés y verificando"
 "$PHP" artisan optimize:clear
